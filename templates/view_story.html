@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ story.title }} | AI Storyboard Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                        <line x1="7" y1="2" x2="7" y2="22"></line>
+                        <line x1="17" y1="2" x2="17" y2="22"></line>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <line x1="2" y1="7" x2="7" y2="7"></line>
+                        <line x1="2" y1="17" x2="7" y2="17"></line>
+                        <line x1="17" y1="17" x2="22" y2="17"></line>
+                        <line x1="17" y1="7" x2="22" y2="7"></line>
+                    </svg>
+                    <span>Storyboard AI</span>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <a href="{{ url_for('history') }}" class="nav-btn">Back to History</a>
+                <a href="{{ url_for('index') }}" class="nav-btn">Create New</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main">
+        <section class="story-header-section">
+            <div class="container">
+                <div class="story-info">
+                    <h1 class="story-title">{{ story.title }}</h1>
+                    <div class="story-meta">
+                        <span class="meta-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            {{ story.created_at[:10] | replace('T', ' ') }}
+                        </span>
+                        <span class="meta-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                            {{ story.scenes|length }} scenes
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="original-text-section">
+            <div class="container">
+                <div class="text-card">
+                    <h2>Original Story Text</h2>
+                    <div class="original-text">
+                        {{ story.original_text }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="storyboard-section">
+            <div class="container">
+                <div class="results-header">
+                    <h2>Generated Storyboard</h2>
+                    <div class="results-actions">
+                        <a href="{{ url_for('download_story', story_id=story.id) }}" class="secondary-btn">
+                            Download Story (JSON)
+                        </a>
+                        <button class="primary-btn" onclick="window.print()">
+                            Print Storyboard
+                        </button>
+                    </div>
+                </div>
+
+                <div class="storyboard-grid" id="storyboardGrid">
+                    {% for scene in story.scenes %}
+                    <div class="scene-card" data-scene="{{ scene.scene }}">
+                        <div class="scene-header">
+                            <div class="scene-number">
+                                <span class="scene-num">Scene {{ scene.scene }}</span>
+                            </div>
+                            <div class="scene-meta">
+                                <span class="camera-angle">{{ scene.camera }}</span>
+                                <span class="mood-tag">{{ scene.mood }}</span>
+                            </div>
+                        </div>
+                        <div class="scene-content">
+                            <p class="scene-description">{{ scene.description }}</p>
+                        </div>
+                        <div class="scene-actions">
+                            <button class="action-btn" onclick="copyScene('{{ scene.scene }}')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                Copy
+                            </button>
+                            <button class="action-btn" onclick="exportScene('{{ scene.scene }}')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Storyboard AI. Professional film planning tool.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Scene actions
+        function copyScene(sceneNum) {
+            const sceneCard = document.querySelector(`[data-scene="${sceneNum}"]`);
+            const text = sceneCard.querySelector('.scene-description').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const btn = sceneCard.querySelector('.action-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✓ Copied';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        function exportScene(sceneNum) {
+            const sceneCard = document.querySelector(`[data-scene="${sceneNum}"]`);
+            const content = sceneCard.textContent;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `scene-${sceneNum}.txt`;
+            a.click();
+        }
+
+        function exportAll() {
+            const scenes = document.querySelectorAll('.scene-card');
+            let content = 'Storyboard Export: {{ story.title }}\n';
+            content += 'Created: {{ story.created_at.strftime("%Y-%m-%d %H:%M") }}\n\n';
+            content += 'Original Text:\n{{ story.original_text }}\n\n';
+            content += 'Generated Scenes:\n' + '='.repeat(50) + '\n\n';
+            
+            scenes.forEach(scene => {
+                content += scene.textContent + '\n' + '-'.repeat(30) + '\n\n';
+            });
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '{{ story.title.replace(/[^a-zA-Z0-9\s]/g, "").replace(/\s+/g, "_") }}_storyboard.txt';
+            a.click();
+        }
+    </script>
+
+    <style>
+        .story-header-section {
+            padding: var(--space-2xl) 0;
+            background: linear-gradient(135deg, var(--primary-900) 0%, transparent 70%);
+        }
+
+        .story-info {
+            text-align: center;
+        }
+
+        .story-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: var(--gray-100);
+            margin-bottom: var(--space-lg);
+        }
+
+        .story-meta {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            color: var(--gray-300);
+            font-size: 0.875rem;
+        }
+
+        .meta-item svg {
+            color: var(--primary-400);
+        }
+
+        .original-text-section {
+            padding: var(--space-2xl) 0;
+        }
+
+        .text-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .text-card h2 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-100);
+            margin-bottom: var(--space-lg);
+        }
+
+        .original-text {
+            background: var(--gray-800);
+            border: 1px solid var(--gray-600);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            color: var(--gray-200);
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .storyboard-section {
+            padding: var(--space-2xl) 0;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--gray-700);
+        }
+
+        .results-header h2 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--gray-100);
+        }
+
+        .results-actions {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .story-meta {
+                gap: var(--space-lg);
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-md);
+            }
+
+            .results-actions {
+                width: 100%;
+            }
+
+            .primary-btn, .secondary-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</body>
+</html>

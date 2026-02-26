@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Storyboard Generator | Professional Film Planning Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                        <line x1="7" y1="2" x2="7" y2="22"></line>
+                        <line x1="17" y1="2" x2="17" y2="22"></line>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <line x1="2" y1="7" x2="7" y2="7"></line>
+                        <line x1="2" y1="17" x2="7" y2="17"></line>
+                        <line x1="17" y1="17" x2="22" y2="17"></line>
+                        <line x1="17" y1="7" x2="22" y2="7"></line>
+                    </svg>
+                    <span>Storyboard AI</span>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <a href="{{ url_for('history') }}" class="nav-btn">Story History</a>
+                <button class="nav-btn" onclick="showGuide()">How it works</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main">
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">Transform Stories into Professional Storyboards</h1>
+                <p class="hero-subtitle">AI-powered scene generation with camera angles, mood settings, and professional formatting</p>
+            </div>
+        </section>
+
+        <section class="generator-section">
+            <div class="container">
+                <div class="generator-card">
+                    <form method="POST" class="generator-form" id="storyForm">
+                        <div class="form-header">
+                            <h2>Create Your Storyboard</h2>
+                            <p class="form-description">Enter your story text and let AI generate professional scene breakdowns</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="story" class="form-label">Story Text</label>
+                            <textarea 
+                                name="story" 
+                                id="story" 
+                                placeholder="Enter your story here... Describe your scenes, characters, and actions. The AI will break it down into professional storyboard scenes."
+                                required
+                                class="form-textarea"
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="submitBtn">
+                            <span class="btn-text">Generate Storyboard</span>
+                            <div class="btn-loader" style="display: none;">
+                                <div class="spinner"></div>
+                            </div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        {% if story_saved %}
+        <div class="success-notification" id="successNotification">
+            <div class="success-content">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <span>Story saved successfully! <a href="{{ url_for('history') }}">View all stories</a></span>
+                <button class="close-btn" onclick="closeSuccess()">&times;</button>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if scenes %}
+        <section class="results-section">
+            <div class="container">
+                <div class="results-header">
+                    <h2>Your Storyboard</h2>
+                    <div class="results-stats">
+                        <span class="stat">{{ scenes|length }} scenes generated</span>
+                    </div>
+                </div>
+
+                <div class="storyboard-grid" id="storyboardGrid">
+                    {% for scene in scenes %}
+                    <div class="scene-card" data-scene="{{ scene.scene }}">
+                        <div class="scene-header">
+                            <div class="scene-number">
+                                <span class="scene-num">Scene {{ scene.scene }}</span>
+                            </div>
+                            <div class="scene-meta">
+                                <span class="camera-angle">{{ scene.camera }}</span>
+                                <span class="mood-tag">{{ scene.mood }}</span>
+                            </div>
+                        </div>
+                        <div class="scene-content">
+                            <p class="scene-description">{{ scene.description }}</p>
+                        </div>
+                        <div class="scene-actions">
+                            <button class="action-btn" onclick="copyScene('{{ scene.scene }}')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                Copy
+                            </button>
+                            <button class="action-btn" onclick="exportScene('{{ scene.scene }}')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="results-actions">
+                    <button class="secondary-btn" onclick="exportAll()">
+                        Export All Scenes
+                    </button>
+                    <button class="primary-btn" onclick="window.print()">
+                        Print Storyboard
+                    </button>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Storyboard AI. Professional film planning tool.</p>
+        </div>
+    </footer>
+
+    <div class="modal" id="guideModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>How to Use Storyboard AI</h3>
+                <button class="modal-close" onclick="closeGuide()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="guide-step">
+                    <h4>1. Write Your Story</h4>
+                    <p>Enter your narrative in the text area. Describe scenes, actions, and character movements.</p>
+                </div>
+                <div class="guide-step">
+                    <h4>2. Generate Storyboard</h4>
+                    <p>Click the generate button and our AI will break your story into professional scenes.</p>
+                </div>
+                <div class="guide-step">
+                    <h4>3. Review & Export</h4>
+                    <p>Each scene includes camera angles and mood suggestions. Export or print your storyboard.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Loading state
+        const form = document.getElementById('storyForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn.querySelector('.btn-text');
+        const btnLoader = submitBtn.querySelector('.btn-loader');
+
+        form.addEventListener('submit', () => {
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'block';
+            submitBtn.disabled = true;
+        });
+
+        // Modal functions
+        function showGuide() {
+            document.getElementById('guideModal').style.display = 'flex';
+        }
+
+        function closeGuide() {
+            document.getElementById('guideModal').style.display = 'none';
+        }
+
+        // Scene actions
+        function copyScene(sceneNum) {
+            const sceneCard = document.querySelector(`[data-scene="${sceneNum}"]`);
+            const text = sceneCard.querySelector('.scene-description').textContent;
+            navigator.clipboard.writeText(text);
+        }
+
+        function exportScene(sceneNum) {
+            const sceneCard = document.querySelector(`[data-scene="${sceneNum}"]`);
+            const content = sceneCard.textContent;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `scene-${sceneNum}.txt`;
+            a.click();
+        }
+
+        function exportAll() {
+            const scenes = document.querySelectorAll('.scene-card');
+            let content = 'Storyboard Export\n\n';
+            scenes.forEach(scene => {
+                content += scene.textContent + '\n---\n';
+            });
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'storyboard.txt';
+            a.click();
+        }
+
+        // Close modal on outside click
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('guideModal');
+            if (e.target === modal) {
+                closeGuide();
+            }
+        });
+
+        // Success notification
+        function closeSuccess() {
+            const notification = document.getElementById('successNotification');
+            if (notification) {
+                notification.style.display = 'none';
+            }
+        }
+
+        // Auto-hide success notification after 5 seconds
+        setTimeout(() => {
+            closeSuccess();
+        }, 5000);
+    </script>
+</body>
+</html>
